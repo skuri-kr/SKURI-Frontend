@@ -11,6 +11,7 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		251FCC7E3A2C4C50AE1656AD /* BootSplash.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = A7792653EB9048BB9C5A44F8 /* BootSplash.storyboard */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
+		8DB096DF23E843449684017A /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 427E9023F4794169A8915C81 /* SceneDelegate.swift */; };
 		7B6572C5EED810A94AD48FD9 /* Pods_SKTaxi.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F47A6FE54349B9C39816DFC6 /* Pods_SKTaxi.framework */; };
 		961893442F78FFE3001470FE /* skuri.icon in Resources */ = {isa = PBXBuildFile; fileRef = 961893432F78FFE3001470FE /* skuri.icon */; };
 		961893462F7901A2001470FE /* skuri_v2_icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 961893452F7901A2001470FE /* skuri_v2_icon.png */; };
@@ -34,6 +35,7 @@
 		29582F322A3F4EBC82063070 /* Montserrat-ExtraBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Montserrat-ExtraBold.ttf"; path = "../assets/fonts/Montserrat-ExtraBold.ttf"; sourceTree = "<group>"; };
 		38206E7BEA84D1B25C734F5C /* Pods-SKTaxi.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-SKTaxi.debug.xcconfig"; path = "Target Support Files/Pods-SKTaxi/Pods-SKTaxi.debug.xcconfig"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = SKTaxi/AppDelegate.swift; sourceTree = "<group>"; };
+		427E9023F4794169A8915C81 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = SKTaxi/SceneDelegate.swift; sourceTree = "<group>"; };
 		961893432F78FFE3001470FE /* skuri.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = skuri.icon; sourceTree = "<group>"; };
 		961893452F7901A2001470FE /* skuri_v2_icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skuri_v2_icon.png; sourceTree = "<group>"; };
 		962C6A492DE30046001B7558 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "SKTaxi/GoogleService-Info.plist"; sourceTree = "<group>"; };
@@ -69,6 +71,7 @@
 				967ADD4F2E993B0500F1982E /* Fonts */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
+				427E9023F4794169A8915C81 /* SceneDelegate.swift */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
 				96E9BA242EB521AA0081CB2E /* skuriicon.icon */,
@@ -353,6 +356,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
+				8DB096DF23E843449684017A /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

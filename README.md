@@ -93,3 +93,15 @@ docs/
 - Android Studio / Android SDK
 - Xcode, CocoaPods, Bundler
 - 실행 중인 백엔드(로컬 또는 운영)
+
+### iOS 빌드 준비
+
+`Podfile` 또는 `Podfile.lock` 변경을 받은 뒤 저장소 루트에서 `cd ios && bundle exec pod install`을 실행한다. CocoaPods가 Pods 프로젝트를 갱신할 때 `post_install`에서 최소 배포 대상이 iOS 16.0 미만인 리소스 번들을 16.0으로 맞춘다.
+
+### iOS Release 확인
+
+iOS 27 SDK로 빌드한 앱은 단일 `UIWindowScene`으로 시작한다. `AppDelegate`에서 Firebase를 초기화하고 `SceneDelegate`에서 React Native와 창을 연결한다. 아카이브의 앱 `Info.plist`에 `SKTaxi.SceneDelegate`가 등록되어 있는지 확인한다.
+
+1. 같은 Release 빌드를 iPhone 18 Pro와 iPhone Duo에서 실행한다. Duo에서 접고 펼쳤을 때 로그인 버튼과 안내 링크에 접근할 수 있는지 확인한다.
+2. 앱을 종료한 상태와 실행 중인 상태에서 각각 공유 링크를 연다. 로그인 후 링크가 가리키는 화면까지 이동하는지 확인한다.
+3. Google 로그인 완료 후 앱으로 돌아오는지 확인한다. 알림을 허용한 실기기에서 일반 푸시와 앱이 종료된 상태에서 누른 푸시가 목적 화면을 여는지 확인한다.

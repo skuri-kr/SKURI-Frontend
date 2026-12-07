@@ -4,12 +4,14 @@ import {
   Alert,
   ImageBackground,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
   Image,
+  useWindowDimensions,
 } from 'react-native';
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
@@ -46,6 +48,10 @@ const FEATURE_CHIPS = [
   '📅 시간표',
   '🍱 학식 메뉴',
 ];
+
+const HERO_HEIGHT = 390;
+const MIN_HERO_HEIGHT = 180;
+const LOGIN_ACTIONS_HEIGHT = 410;
 
 const getFirebaseErrorMessage = (error: any): string => {
   const firebaseCode = error?.context?.firebaseCode || error?.code;
@@ -136,183 +142,205 @@ export const LoginScreen = (_props: LoginScreenProps) => {
     signInWithEmailAndPassword,
   ]);
 
-  return (
-    <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.container}>
-      <View style={styles.screen}>
-        <View style={styles.heroSection}>
-          <ImageBackground
-            resizeMode="cover"
-            source={loginBackgroundSource}
-            style={styles.heroImage}>
-            {Platform.OS === 'android' ? (
-              <View
-                pointerEvents="none"
-                style={[styles.statusBarBackdrop, {height: insets.top}]}
-              />
-            ) : null}
-            <View style={[styles.brandPill, {marginTop: insets.top + 8}]}>
-              <Image
-                source={require('../../../../assets/icons/sku-wordmark.png')}
-                style={styles.brandWordmark}
-              />
-            </View>
-            
-            <LinearGradient
-              colors={[
-                'rgba(255,255,255,0)',
-                'rgba(255,255,255,0.96)',
-                COLORS.background.surface,
-              ]}
-              locations={[0, 0.55, 1]}
-              style={styles.heroGradient}
+  const {height} = useWindowDimensions();
+  const heroHeight =
+    Platform.OS === 'ios'
+      ? Math.max(
+          MIN_HERO_HEIGHT,
+          Math.min(HERO_HEIGHT, height - LOGIN_ACTIONS_HEIGHT),
+        )
+      : HERO_HEIGHT;
+
+  const content = (
+    <>
+      <View style={[styles.heroSection, {height: heroHeight}]}>
+        <ImageBackground
+          resizeMode="cover"
+          source={loginBackgroundSource}
+          style={styles.heroImage}>
+          {Platform.OS === 'android' ? (
+            <View
+              pointerEvents="none"
+              style={[styles.statusBarBackdrop, {height: insets.top}]}
             />
-          </ImageBackground>
+          ) : null}
+          <View style={[styles.brandPill, {marginTop: insets.top + 8}]}>
+            <Image
+              source={require('../../../../assets/icons/sku-wordmark.png')}
+              style={styles.brandWordmark}
+            />
+          </View>
+
+          <LinearGradient
+            colors={[
+              'rgba(255,255,255,0)',
+              'rgba(255,255,255,0.96)',
+              COLORS.background.surface,
+            ]}
+            locations={[0, 0.55, 1]}
+            style={styles.heroGradient}
+          />
+        </ImageBackground>
+      </View>
+
+      <View
+        style={[styles.contentSection, Platform.OS === 'android' && styles.screen]}>
+        <View style={styles.brandRow}>
+          <Image
+            source={require('../../../../assets/icons/skuri_v2_icon_ios.png')}
+            style={styles.brandIcon}
+          />
+
+          <View>
+            <Text style={styles.brandTitle}>SKURI</Text>
+            <Text style={styles.brandSubtitle}>성결대학교 캠퍼스 라이프</Text>
+          </View>
         </View>
 
-        <View style={styles.contentSection}>
-          <View style={styles.brandRow}>
-            <Image
-              source={require('../../../../assets/icons/skuri_v2_icon_ios.png')}
-              style={styles.brandIcon}
-            />
+        <View style={styles.copyBlock}>
+          <Text style={styles.copyLine}>택시 동승부터 공지사항, 학사일정까지</Text>
+          <Text style={styles.copyAccentLine}>성결대 학생이라면 모두 한 곳에서.</Text>
+        </View>
 
-            <View>
-              <Text style={styles.brandTitle}>SKURI</Text>
-              <Text style={styles.brandSubtitle}>성결대학교 캠퍼스 라이프</Text>
-            </View>
-          </View>
+        <View style={styles.featureChipGroup}>
+          {FEATURE_CHIPS.map(chip => (
+            <AuthFeatureChip key={chip} label={chip} />
+          ))}
+        </View>
 
-          <View style={styles.copyBlock}>
-            <Text style={styles.copyLine}>택시 동승부터 공지사항, 학사일정까지</Text>
-            <Text style={styles.copyAccentLine}>성결대 학생이라면 모두 한 곳에서.</Text>
-          </View>
+        <View style={styles.ctaBlock}>
+          <TouchableOpacity
+            accessibilityHint="성결대학교 이메일로 로그인합니다"
+            accessibilityLabel="성결대 이메일로 로그인하기"
+            accessibilityRole="button"
+            activeOpacity={0.92}
+            disabled={loading}
+            onPress={handlePressGoogleLogin}
+            style={[
+              styles.googleButton,
+              loading ? styles.buttonDisabled : undefined,
+            ]}>
+            {loading ? (
+              <ActivityIndicator color={COLORS.text.inverse} size="small" />
+            ) : (
+              <Icon color={COLORS.text.inverse} name="logo-google" size={20} />
+            )}
+            <Text style={styles.googleButtonText}>
+              {loading ? '로그인 중...' : '성결대 이메일로 로그인하기'}
+            </Text>
+          </TouchableOpacity>
 
-          <View style={styles.featureChipGroup}>
-            {FEATURE_CHIPS.map(chip => (
-              <AuthFeatureChip key={chip} label={chip} />
-            ))}
-          </View>
+          <Text style={styles.helperText}>
+            성결대학교 이메일(@sungkyul.ac.kr)로만 이용 가능해요
+          </Text>
 
-          <View style={styles.ctaBlock}>
+          <TouchableOpacity
+            activeOpacity={0.75}
+            onPress={() => navigation.navigate('AccountGuide')}
+            style={styles.guideLink}>
+            <Text style={styles.guideLinkText}>성결대 이메일이 없나요?</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <TouchableOpacity
+        accessibilityHint="관리자 이메일/비밀번호 로그인 모달을 엽니다"
+        accessibilityLabel="관리자 로그인"
+        activeOpacity={0.85}
+        onPress={() => setAdminVisible(true)}
+        style={styles.adminFab}>
+        <Icon
+          color={COLORS.text.inverse}
+          name="shield-checkmark"
+          size={16}
+        />
+        <Text style={styles.adminFabText}>관리자</Text>
+      </TouchableOpacity>
+
+      <Modal
+        animationIn="zoomIn"
+        animationInTiming={280}
+        animationOut="zoomOut"
+        animationOutTiming={280}
+        avoidKeyboard
+        backdropTransitionInTiming={280}
+        backdropTransitionOutTiming={280}
+        hardwareAccelerated
+        hideModalContentWhileAnimating
+        isVisible={adminVisible}
+        onBackButtonPress={() =>
+          !adminLoading ? setAdminVisible(false) : null
+        }
+        onBackdropPress={() => (!adminLoading ? setAdminVisible(false) : null)}
+        useNativeDriver
+        useNativeDriverForBackdrop>
+        <View style={styles.modalCard}>
+          <Text style={styles.modalTitle}>관리자 로그인</Text>
+
+          <TextInput
+            autoCapitalize="none"
+            editable={!adminLoading}
+            keyboardType="email-address"
+            onChangeText={setAdminEmail}
+            placeholder="이메일"
+            placeholderTextColor={COLORS.text.muted}
+            style={styles.input}
+            value={adminEmail}
+          />
+
+          <TextInput
+            editable={!adminLoading}
+            onChangeText={setAdminPassword}
+            placeholder="비밀번호"
+            placeholderTextColor={COLORS.text.muted}
+            secureTextEntry
+            style={styles.input}
+            value={adminPassword}
+          />
+
+          <View style={styles.modalButtons}>
             <TouchableOpacity
-              accessibilityHint="성결대학교 이메일로 로그인합니다"
-              accessibilityLabel="성결대 이메일로 로그인하기"
               accessibilityRole="button"
-              activeOpacity={0.92}
-              disabled={loading}
-              onPress={handlePressGoogleLogin}
+              activeOpacity={0.9}
+              disabled={adminLoading}
+              onPress={() => (!adminLoading ? setAdminVisible(false) : null)}
+              style={[styles.modalButton, styles.modalCancel]}>
+              <Text style={styles.modalCancelText}>취소</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              accessibilityRole="button"
+              activeOpacity={0.9}
+              disabled={adminLoading}
+              onPress={handlePressAdminLogin}
               style={[
-                styles.googleButton,
-                loading ? styles.buttonDisabled : undefined,
+                styles.modalButton,
+                styles.modalConfirm,
+                adminLoading ? styles.buttonDisabled : undefined,
               ]}>
-              {loading ? (
+              {adminLoading ? (
                 <ActivityIndicator color={COLORS.text.inverse} size="small" />
               ) : (
-                <Icon color={COLORS.text.inverse} name="logo-google" size={20} />
+                <Text style={styles.modalConfirmText}>로그인</Text>
               )}
-              <Text style={styles.googleButtonText}>
-                {loading ? '로그인 중...' : '성결대 이메일로 로그인하기'}
-              </Text>
-            </TouchableOpacity>
-
-            <Text style={styles.helperText}>
-              성결대학교 이메일(@sungkyul.ac.kr)로만 이용 가능해요
-            </Text>
-
-            <TouchableOpacity
-              activeOpacity={0.75}
-              onPress={() => navigation.navigate('AccountGuide')}
-              style={styles.guideLink}>
-              <Text style={styles.guideLinkText}>성결대 이메일이 없나요?</Text>
             </TouchableOpacity>
           </View>
         </View>
+      </Modal>
+    </>
+  );
 
-        <TouchableOpacity
-          accessibilityHint="관리자 이메일/비밀번호 로그인 모달을 엽니다"
-          accessibilityLabel="관리자 로그인"
-          activeOpacity={0.85}
-          onPress={() => setAdminVisible(true)}
-          style={styles.adminFab}>
-          <Icon
-            color={COLORS.text.inverse}
-            name="shield-checkmark"
-            size={16}
-          />
-          <Text style={styles.adminFabText}>관리자</Text>
-        </TouchableOpacity>
-
-        <Modal
-          animationIn="zoomIn"
-          animationInTiming={280}
-          animationOut="zoomOut"
-          animationOutTiming={280}
-          avoidKeyboard
-          backdropTransitionInTiming={280}
-          backdropTransitionOutTiming={280}
-          hardwareAccelerated
-          hideModalContentWhileAnimating
-          isVisible={adminVisible}
-          onBackButtonPress={() =>
-            !adminLoading ? setAdminVisible(false) : null
-          }
-          onBackdropPress={() => (!adminLoading ? setAdminVisible(false) : null)}
-          useNativeDriver
-          useNativeDriverForBackdrop>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>관리자 로그인</Text>
-
-            <TextInput
-              autoCapitalize="none"
-              editable={!adminLoading}
-              keyboardType="email-address"
-              onChangeText={setAdminEmail}
-              placeholder="이메일"
-              placeholderTextColor={COLORS.text.muted}
-              style={styles.input}
-              value={adminEmail}
-            />
-
-            <TextInput
-              editable={!adminLoading}
-              onChangeText={setAdminPassword}
-              placeholder="비밀번호"
-              placeholderTextColor={COLORS.text.muted}
-              secureTextEntry
-              style={styles.input}
-              value={adminPassword}
-            />
-
-            <View style={styles.modalButtons}>
-              <TouchableOpacity
-                accessibilityRole="button"
-                activeOpacity={0.9}
-                disabled={adminLoading}
-                onPress={() => (!adminLoading ? setAdminVisible(false) : null)}
-                style={[styles.modalButton, styles.modalCancel]}>
-                <Text style={styles.modalCancelText}>취소</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                accessibilityRole="button"
-                activeOpacity={0.9}
-                disabled={adminLoading}
-                onPress={handlePressAdminLogin}
-                style={[
-                  styles.modalButton,
-                  styles.modalConfirm,
-                  adminLoading ? styles.buttonDisabled : undefined,
-                ]}>
-                {adminLoading ? (
-                  <ActivityIndicator color={COLORS.text.inverse} size="small" />
-                ) : (
-                  <Text style={styles.modalConfirmText}>로그인</Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </Modal>
-      </View>
+  return (
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.container}>
+      {Platform.OS === 'ios' ? (
+        <ScrollView
+          contentContainerStyle={styles.screenContent}
+          style={styles.screen}>
+          {content}
+        </ScrollView>
+      ) : (
+        <View style={styles.screen}>{content}</View>
+      )}
     </SafeAreaView>
   );
 };
@@ -393,7 +421,6 @@ const styles = StyleSheet.create({
   },
   contentSection: {
     backgroundColor: COLORS.background.surface,
-    flex: 1,
     paddingHorizontal: SPACING.xxl,
   },
   copyAccentLine: {
@@ -468,7 +495,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   heroSection: {
-    height: 390,
     overflow: 'hidden',
   },
   input: {
@@ -530,6 +556,10 @@ const styles = StyleSheet.create({
   },
   screen: {
     flex: 1,
+  },
+  screenContent: {
+    flexGrow: 1,
+    paddingBottom: 64,
   },
   statusBarBackdrop: {
     backgroundColor: 'rgba(255, 255, 255, 0.72)',
