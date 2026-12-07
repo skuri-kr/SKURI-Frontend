@@ -94,6 +94,10 @@ docs/
 - Xcode, CocoaPods, Bundler
 - 실행 중인 백엔드(로컬 또는 운영)
 
+### iOS 빌드 준비
+
+`Podfile` 또는 `Podfile.lock` 변경을 받은 뒤 저장소 루트에서 `cd ios && bundle exec pod install`을 실행한다. CocoaPods가 Pods 프로젝트를 갱신할 때 `post_install`에서 최소 배포 대상이 iOS 16.0 미만인 리소스 번들을 16.0으로 맞춘다.
+
 ### iOS Release 확인
 
 iOS 27 SDK로 빌드한 앱은 단일 `UIWindowScene`으로 시작한다. `AppDelegate`에서 Firebase를 초기화하고 `SceneDelegate`에서 React Native와 창을 연결한다. 아카이브의 앱 `Info.plist`에 `SKTaxi.SceneDelegate`가 등록되어 있는지 확인한다.
