@@ -16,7 +16,7 @@
 
 대상 사용자는 `@sungkyul.ac.kr` 이메일 계정을 가진 성결대학교 학생이다.
 
-현재 앱 버전은 `v1.2.7` 기준으로 관리한다.
+앱 버전은 [package.json](../../package.json)과 플랫폼별 빌드 설정에서 관리한다. 태그별 변경 사항은 [GitHub Releases](https://github.com/skuri-kr/SKURI-Frontend/releases)에서 확인한다.
 
 ---
 
@@ -24,7 +24,7 @@
 
 ### 프론트엔드
 
-- React Native `0.79.2`
+- React Native `0.85.3`
 - React `19`
 - TypeScript `5`
 - React Navigation v7
