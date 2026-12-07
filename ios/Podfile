@@ -10,7 +10,8 @@ end
 node_require('react-native/scripts/react_native_pods.rb')
 node_require('react-native-permissions/scripts/setup.rb')
 
-platform :ios, '16.0'
+ios_deployment_target = '16.0'
+platform :ios, ios_deployment_target
 prepare_react_native_project!
 setup_permissions(['AppTrackingTransparency', 'LocationWhenInUse'])
 
@@ -40,6 +41,22 @@ target 'SKTaxi' do
       config[:reactNativePath],
       :mac_catalyst_enabled => false,
     )
+
+    # React Native's deployment target fix skips resource bundles.
+    minimum_ios_version = Gem::Version.new(ios_deployment_target)
+    installer.pods_project.native_targets.each do |target|
+      next unless target.product_type == 'com.apple.product-type.bundle' && target.platform_name == :ios
+
+      target.build_configurations.each do |config|
+        version = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        next unless version.to_s.match?(/\A\d+(?:\.\d+)*\z/)
+
+        if Gem::Version.new(version) < minimum_ios_version
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = ios_deployment_target
+        end
+      end
+    end
+
     installer.pods_project.build_configurations.each do |config|
       config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
     end
