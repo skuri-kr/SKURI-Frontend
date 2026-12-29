@@ -128,6 +128,12 @@ dependencies {
         implementation jscFlavor
     }
 
+    constraints {
+        implementation("androidx.sqlite:sqlite-bundled:2.6.2") {
+            because("AsyncStorage의 libsqliteJni.so에 16 KB 페이지와 호환되는 RELRO 정렬이 필요합니다.")
+        }
+    }
+
     testImplementation("junit:junit:4.13.2")
     testImplementation("com.google.android.gms:play-services-location:21.3.0")
     testImplementation("org.mockito:mockito-core:5.12.0")
