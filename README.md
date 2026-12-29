@@ -94,6 +94,23 @@ docs/
 - Xcode, CocoaPods, Bundler
 - 실행 중인 백엔드(로컬 또는 운영)
 
+### Android 16 KB 페이지 호환성 확인
+
+AsyncStorage가 가져오는 `androidx.sqlite:sqlite-bundled` 2.6.0은 64비트 `libsqliteJni.so`의 읽기 전용 영역(GNU_RELRO)과 쓰기 데이터가 같은 16 KB 페이지에 들어간다. Android 앱에만 2.6.2 이상을 요청한다. 상위 의존성이 호환 버전을 선택하게 되면 제약을 제거한 상태로 아래 검사를 다시 수행한다.
+
+저장소 루트에서 Release AAB와 APK를 빌드한 뒤 Python 3 표준 라이브러리와 Android SDK Build Tools로 검사한다.
+
+```sh
+./android/gradlew -p android :app:dependencyInsight --configuration releaseRuntimeClasspath --dependency androidx.sqlite:sqlite-bundled
+python3 -B -m unittest scripts/__tests__/test_android_16kb.py
+python3 -B scripts/verify_android_16kb.py android/app/build/outputs/bundle/release/app-release.aab android/app/build/outputs/apk/release/app-release.apk
+"$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 android/app/build/outputs/apk/release/app-release.apk
+```
+
+스크립트는 각 파일의 arm64-v8a·x86_64 라이브러리에서 LOAD와 GNU_RELRO를 검사한다. APK 내부 파일 정렬은 `zipalign`으로, AAB의 패키징 설정은 `bundletool dump config --bundle=경로`에서 `PAGE_ALIGNMENT_16K`로 확인한다. [Android 16 KB 가이드](https://developer.android.com/guide/practices/page-sizes)를 참고한다.
+
+에뮬레이터 두 대에서 `adb -s <serial> shell getconf PAGE_SIZE`가 각각 4096과 16384인지 확인한다. 이전 버전에서 공지 검색어와 시간표 색상을 저장하고 같은 서명의 새 APK를 데이터 삭제 없이 덮어 설치한다. 기존 값이 유지되고, 새로 저장한 값도 앱을 다시 열었을 때 남아 있는지 확인한다.
+
 ### iOS 빌드 준비
 
 `Podfile` 또는 `Podfile.lock` 변경을 받은 뒤 저장소 루트에서 `cd ios && bundle exec pod install`을 실행한다. CocoaPods가 Pods 프로젝트를 갱신할 때 `post_install`에서 최소 배포 대상이 iOS 16.0 미만인 리소스 번들을 16.0으로 맞춘다.
