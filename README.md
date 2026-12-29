@@ -105,3 +105,19 @@ iOS 27 SDK로 빌드한 앱은 단일 `UIWindowScene`으로 시작한다. `AppDe
 1. 같은 Release 빌드를 iPhone 18 Pro와 iPhone Duo에서 실행한다. Duo에서 접고 펼쳤을 때 로그인 버튼과 안내 링크에 접근할 수 있는지 확인한다.
 2. 앱을 종료한 상태와 실행 중인 상태에서 각각 공유 링크를 연다. 로그인 후 링크가 가리키는 화면까지 이동하는지 확인한다.
 3. Google 로그인 완료 후 앱으로 돌아오는지 확인한다. 알림을 허용한 실기기에서 일반 푸시와 앱이 종료된 상태에서 누른 푸시가 목적 화면을 여는지 확인한다.
+
+### Android Release DEX 최적화 확인
+
+Release는 `proguard-android-optimize.txt`와 라이브러리가 제공하는 규칙을 함께 사용한다. 패키지 전체를 보존하면 최적화가 제한된다. JNI·리플렉션을 사용하는 기능이 실패하면 매핑으로 원인을 확인하고 `android/app/proguard-rules.pro`에 필요한 클래스나 메서드만 추가한다.
+
+Android Firebase Auth 24.0.1은 Google Play 서비스 내부 패키지 전체를 보존한다. [24.1.0에서 이 규칙이 제거](https://firebase.google.com/support/release-notes/android)되어 앱에서 해당 버전 이상을 요청한다. React Native Firebase 갱신 시 제약 없이도 호환 버전이 선택되면 제약을 제거하고 로그인과 아래 지표를 다시 확인한다.
+
+```sh
+# 스토어에 올리지 않는 로컬 검증용 빌드에서만 매핑 업로드를 제외한다.
+./android/gradlew -p android :app:bundleRelease -x :app:uploadCrashlyticsMappingFileRelease
+android analyze --analysis=optimization android/app/build/outputs/bundle/release/app-release.aab
+```
+
+1. [Android CLI](https://developer.android.com/tools/agents/android-cli/commands/analyze)로 실제 Release AAB의 비압축 DEX 크기와 축소·최적화·난독화 비율을 기록한다. 스쿠리의 내부 목표는 세 지표 각각 40% 이상이다. [Google Play 기준](https://developer.android.com/google/play/vitals/code-optimization)은 일반 앱에서 비압축 DEX 합계가 10 MB 이상일 때 각각 25% 이상이다.
+2. AGP 8.12.0~8.12.2에는 통계가 잘못 기록될 수 있는 문제가 있어 8.12.3으로 지정했다. 빌드 도구 변경 시 AAB의 `r8.json` 통계와 DEX 체크섬 일치 여부를 다시 확인한다. 통계가 없을 때 표시되는 매핑 기반 추정치와 R8 통계를 구분한다.
+3. 같은 빌드의 `android/app/build/outputs/mapping/release/mapping.txt`를 보관하고, 실제 배포 빌드에서는 Crashlytics 매핑 업로드를 확인한다. Release 앱에서 Google 로그인, 지도와 동시 위치 조회, 푸시 수신과 이동, WebView, 화면 전환과 제스처를 확인한다.
